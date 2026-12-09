@@ -12,28 +12,29 @@
     .product-card:hover .product-img { transform: scale(1.05); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
-  <!-- Owner Admin Banner (Visible only when logged in) -->
+  <!-- Owner Admin Banner -->
   <div id="adminBanner" class="hidden bg-amber-500 text-slate-950 px-4 py-2.5 text-sm font-semibold sticky top-0 z-50 shadow-md">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <i class="fa-solid fa-shield-halved text-lg"></i>
-        <span>OWNER EDIT MODE ACTIVE — Add/Edit items, then Export <code>products.json</code> to GitHub so everyone sees updates.</span>
+        <span>OWNER EDIT MODE ACTIVE — Add/Edit items, then Export <code>products.json</code> to GitHub.</span>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="openProductModal()" class="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-800 transition flex items-center gap-1.5">
+        <button type="button" onclick="openProductModal()" class="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-800 transition flex items-center gap-1.5">
           <i class="fa-solid fa-plus"></i> Add Product
         </button>
-        <button onclick="exportCatalogJson()" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-800 transition flex items-center gap-1.5">
+        <button type="button" onclick="exportCatalogJson()" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-800 transition flex items-center gap-1.5">
           <i class="fa-solid fa-file-export"></i> Download products.json
         </button>
-        <button onclick="openSettingsModal()" class="bg-white/90 text-slate-900 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-white transition flex items-center gap-1.5">
+        <button type="button" onclick="openSettingsModal()" class="bg-white text-slate-900 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-100 transition flex items-center gap-1.5">
           <i class="fa-solid fa-gear"></i> Settings &amp; Backup
         </button>
-        <button onclick="logoutOwner()" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-700 transition">
+        <button type="button" onclick="logoutOwner()" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-700 transition">
           Logout
         </button>
       </div>
@@ -43,7 +44,6 @@
   <!-- Header / Navbar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40" id="mainHeader">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
           DWS
@@ -54,7 +54,6 @@
         </div>
       </div>
 
-      <!-- Search Bar (Desktop) -->
       <div class="hidden md:flex flex-1 max-w-md mx-4">
         <div class="relative w-full">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -63,14 +62,13 @@
         </div>
       </div>
 
-      <!-- Actions -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <button id="ownerLoginBtn" onclick="openLoginModal()" class="text-slate-600 hover:text-blue-600 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 hover:border-blue-200 transition flex items-center gap-1.5">
+        <button type="button" id="ownerLoginBtn" onclick="openLoginModal()" class="text-slate-700 hover:text-blue-600 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 hover:border-blue-300 transition flex items-center gap-1.5 cursor-pointer">
           <i class="fa-solid fa-lock"></i>
-          <span class="hidden sm:inline">Owner Login</span>
+          <span>Owner Login</span>
         </button>
 
-        <button onclick="toggleCart(true)" class="relative bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+        <button type="button" onclick="toggleCart(true)" class="relative bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
           <i class="fa-solid fa-cart-shopping"></i>
           <span class="hidden sm:inline">Cart</span>
           <span id="cartBadge" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-1.5 py-0.5 rounded-full">0</span>
@@ -78,7 +76,6 @@
       </div>
     </div>
 
-    <!-- Search Bar (Mobile) -->
     <div class="md:hidden px-4 pb-3">
       <div class="relative w-full">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -95,40 +92,39 @@
         <span class="inline-block bg-blue-500/30 border border-blue-400/30 text-blue-100 text-xs font-semibold px-3 py-1 rounded-full">
           Retail &amp; Wholesale • Wellawaya
         </span>
-        <h2 id="heroTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
           Quality Stationery, School Supplies &amp; Mobile Accessories
         </h2>
-        <p id="heroSubtitle" class="text-blue-100 text-sm sm:text-base leading-relaxed">
+        <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
           Order online for quick store pickup at No. 16, Haputale Road, Wellawaya or islandwide courier delivery via WhatsApp.
         </p>
         <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
           <a href="#catalog" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">
             Browse Products
           </a>
-          <a id="heroWhatsappLink" href="https://wa.me/94770000000" target="_blank" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+          <a id="heroWhatsappLink" href="https://wa.me/94770000000" target="_blank" rel="noopener noreferrer" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
             <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i> Chat on WhatsApp
           </a>
         </div>
       </div>
 
-      <!-- Quick Service Highlights -->
       <div class="grid grid-cols-2 gap-3 w-full md:w-auto max-w-md">
-        <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl">
+        <div class="bg-white/10 border border-white/15 p-4 rounded-2xl">
           <i class="fa-solid fa-book-open text-amber-400 text-xl mb-2"></i>
           <h3 class="font-bold text-sm">Books &amp; Stationery</h3>
           <p class="text-xs text-blue-100 mt-1">Exercise books, pens, office &amp; school items</p>
         </div>
-        <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl">
+        <div class="bg-white/10 border border-white/15 p-4 rounded-2xl">
           <i class="fa-solid fa-bag-shopping text-amber-400 text-xl mb-2"></i>
           <h3 class="font-bold text-sm">Bags &amp; Bottles</h3>
           <p class="text-xs text-blue-100 mt-1">Imported school bags, steel bottles &amp; lunch boxes</p>
         </div>
-        <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl">
+        <div class="bg-white/10 border border-white/15 p-4 rounded-2xl">
           <i class="fa-solid fa-headphones text-amber-400 text-xl mb-2"></i>
           <h3 class="font-bold text-sm">Mobile &amp; Audio</h3>
           <p class="text-xs text-blue-100 mt-1">Chargers, cables, handsfree &amp; karaoke speakers</p>
         </div>
-        <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl">
+        <div class="bg-white/10 border border-white/15 p-4 rounded-2xl">
           <i class="fa-solid fa-print text-amber-400 text-xl mb-2"></i>
           <h3 class="font-bold text-sm">Print &amp; Design</h3>
           <p class="text-xs text-blue-100 mt-1">Typesetting, graphic design, printout &amp; binding</p>
@@ -139,25 +135,18 @@
 
   <!-- Main Product Catalog -->
   <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Category Filter Pills & Add Button -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <!-- Injected via JS -->
-      </div>
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       <div class="flex items-center gap-2 self-end sm:self-auto">
         <span id="productCountLabel" class="text-xs font-medium text-slate-500">0 items</span>
-        <button id="inlineAddBtn" onclick="openProductModal()" class="hidden bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition items-center gap-1.5">
+        <button type="button" id="inlineAddBtn" onclick="openProductModal()" class="hidden bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition items-center gap-1.5">
           <i class="fa-solid fa-plus"></i> Add New Item
         </button>
       </div>
     </div>
 
-    <!-- Products Grid -->
-    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-      <!-- Product cards rendered here -->
-    </div>
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
 
-    <!-- Empty State -->
     <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
       <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
       <h3 class="text-lg font-bold text-slate-700">No products found</h3>
@@ -199,24 +188,20 @@
 
   <!-- Shopping Cart Drawer -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="toggleCart(false)"></div>
+    <div class="modal-backdrop absolute inset-0" onclick="toggleCart(false)"></div>
     <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
       <div class="p-4 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-cart-shopping text-blue-600"></i>
           <h3 class="font-extrabold text-slate-900">Your Order Cart</h3>
         </div>
-        <button onclick="toggleCart(false)" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+        <button type="button" onclick="toggleCart(false)" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <!-- Cart Items -->
-      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
-        <!-- Rendered via JS -->
-      </div>
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
-      <!-- Checkout Form -->
       <div id="cartFooter" class="border-t border-slate-200 p-4 bg-slate-50 space-y-3">
         <div class="flex items-center justify-between text-base font-extrabold text-slate-900">
           <span>Total Amount</span>
@@ -233,7 +218,7 @@
           <input type="text" id="custAddress" placeholder="Delivery Address *" class="hidden w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500" />
         </div>
 
-        <button onclick="checkoutWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+        <button type="button" onclick="checkoutWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
           <i class="fa-brands fa-whatsapp text-lg"></i> Send Order via WhatsApp
         </button>
       </div>
@@ -242,13 +227,13 @@
 
   <!-- Owner Login Modal -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeLoginModal()"></div>
-    <div class="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+    <div class="modal-backdrop absolute inset-0" onclick="closeLoginModal()"></div>
+    <div class="relative z-10 bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 border border-slate-200">
       <div class="flex items-center justify-between">
         <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-user-shield text-blue-600"></i> Owner Login
         </h3>
-        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <p class="text-xs text-slate-500">Enter your Owner PIN to add, edit, or delete store products. (Default PIN: <strong>1234</strong>)</p>
       <div>
@@ -256,19 +241,19 @@
           class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-center text-lg tracking-widest font-bold outline-none focus:border-blue-600" />
         <p id="loginError" class="hidden text-xs text-red-600 font-semibold mt-1.5 text-center">Incorrect PIN. Please try again.</p>
       </div>
-      <button onclick="verifyOwnerPin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+      <button type="button" onclick="verifyOwnerPin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
         Unlock Edit Mode
       </button>
     </div>
   </div>
 
-  <!-- Add / Edit Product Modal (Owner Only) -->
+  <!-- Add / Edit Product Modal -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeProductModal()"></div>
-    <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto space-y-4">
+    <div class="modal-backdrop absolute inset-0" onclick="closeProductModal()"></div>
+    <div class="relative z-10 bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto space-y-4 border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 id="productModalTitle" class="font-extrabold text-lg text-slate-900">Add New Product</h3>
-        <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <input type="hidden" id="editProductId" />
@@ -330,26 +315,19 @@
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-        <button onclick="closeProductModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
-        <button onclick="saveProduct()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl text-sm font-bold shadow-sm">Save Product</button>
+        <button type="button" onclick="closeProductModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button type="button" onclick="saveProduct()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl text-sm font-bold shadow-sm">Save Product</button>
       </div>
     </div>
   </div>
 
   <!-- Owner Settings & Backup Modal -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeSettingsModal()"></div>
-    <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto space-y-5">
+    <div class="modal-backdrop absolute inset-0" onclick="closeSettingsModal()"></div>
+    <div class="relative z-10 bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto space-y-5 border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="font-extrabold text-lg text-slate-900">Shop Settings &amp; Central JSON Sync</h3>
-        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 space-y-1">
-        <p class="font-bold">How All-Visitors Sync Works (<code>products.json</code>):</p>
-        <p>1. Add/edit products or shop settings here.</p>
-        <p>2. Click <strong>Download products.json</strong> and upload/replace <code>products.json</code> in your GitHub repository.</p>
-        <p>3. Every customer visiting your live GitHub site will automatically load the updated catalog!</p>
+        <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <div class="space-y-3">
@@ -375,19 +353,18 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">Change Owner PIN</label>
           <input type="text" id="setOwnerPin" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold" />
         </div>
-        <button onclick="saveSettings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">
+        <button type="button" onclick="saveSettings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">
           Save Shop Settings
         </button>
       </div>
 
-      <!-- Backup & Restore -->
       <div class="border-t border-slate-200 pt-4 space-y-2.5">
         <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Central JSON Sync &amp; Backup</h4>
         <div class="flex flex-wrap gap-2">
-          <button onclick="exportCatalogJson()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-file-export"></i> Download products.json (For GitHub)
+          <button type="button" onclick="exportCatalogJson()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-file-export"></i> Download products.json
           </button>
-          <button onclick="exportBackup()" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+          <button type="button" onclick="exportBackup()" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
             <i class="fa-solid fa-download"></i> Dated Backup
           </button>
           <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 flex items-center gap-1.5">
@@ -399,7 +376,7 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-semibold items-center gap-2">
     <i class="fa-solid fa-circle-check text-emerald-400"></i>
     <span id="toastMsg">Saved!</span>
@@ -506,51 +483,87 @@
       "Print & Design Services"
     ];
 
-    let settings = JSON.parse(localStorage.getItem("dws_settings")) || { ...DEFAULT_SETTINGS };
-    let products = JSON.parse(localStorage.getItem("dws_products")) || [...DEFAULT_PRODUCTS];
-    let cart = JSON.parse(localStorage.getItem("dws_cart")) || [];
-    let isOwner = sessionStorage.getItem("dws_owner_logged_in") === "true";
+    let settings = { ...DEFAULT_SETTINGS };
+    let products = [...DEFAULT_PRODUCTS];
+    let cart = [];
+    let isOwner = false;
     let selectedCategory = "All Items";
     let searchQuery = "";
 
-    document.addEventListener("DOMContentLoaded", async () => {
-      document.getElementById("currentYear").textContent = new Date().getFullYear();
-      await loadCentralProductsJson();
-      applySettingsToUI();
-      updateOwnerUI();
-      renderCategories();
-      renderProducts();
-      renderCart();
-    });
+    try {
+      const s = JSON.parse(localStorage.getItem("dws_settings"));
+      if (s) settings = { ...DEFAULT_SETTINGS, ...s };
+      const p = JSON.parse(localStorage.getItem("dws_products"));
+      if (Array.isArray(p) && p.length) products = p;
+      const c = JSON.parse(localStorage.getItem("dws_cart"));
+      if (Array.isArray(c)) cart = c;
+      isOwner = sessionStorage.getItem("dws_owner_logged_in") === "true";
+    } catch (e) {}
 
-    // Loads shared products.json from GitHub Pages if available
-    async function loadCentralProductsJson() {
-      try {
-        const res = await fetch(`./products.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && Array.isArray(data.products)) {
-          products = data.products;
-          if (data.settings) {
-            settings = {
-              ...settings,
-              shopName: data.settings.shopName || settings.shopName,
-              shopAddress: data.settings.shopAddress || settings.shopAddress,
-              whatsappNumber: data.settings.whatsappNumber || settings.whatsappNumber,
-              displayPhone: data.settings.displayPhone || settings.displayPhone
-            };
-          }
-          localStorage.setItem("dws_products", JSON.stringify(products));
-          localStorage.setItem("dws_settings", JSON.stringify(settings));
-        }
-      } catch (err) {
-        // Fallback smoothly to localStorage or defaults when opened locally via file://
-      }
+    function showModalById(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      el.style.display = "flex";
     }
 
-    function saveData() {
-      localStorage.setItem("dws_settings", JSON.stringify(settings));
-      localStorage.setItem("dws_products", JSON.stringify(products));
+    function hideModalById(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.style.display = "none";
+    }
+
+    window.openLoginModal = function() {
+      const pinInput = document.getElementById("ownerPinInput");
+      const errEl = document.getElementById("loginError");
+      if (pinInput) pinInput.value = "";
+      if (errEl) errEl.classList.add("hidden");
+      showModalById("loginModal");
+      setTimeout(() => pinInput && pinInput.focus(), 80);
+    };
+
+    window.closeLoginModal = function() {
+      hideModalById("loginModal");
+    };
+
+    window.verifyOwnerPin = function() {
+      const entered = (document.getElementById("ownerPinInput").value || "").trim();
+      if (entered === String(settings.ownerPin || "1234")) {
+        isOwner = true;
+        try { sessionStorage.setItem("dws_owner_logged_in", "true"); } catch (e) {}
+        closeLoginModal();
+        updateOwnerUI();
+        renderProducts();
+        showToast("Owner Edit Mode Unlocked!");
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    };
+
+    window.logoutOwner = function() {
+      isOwner = false;
+      try { sessionStorage.removeItem("dws_owner_logged_in"); } catch (e) {}
+      updateOwnerUI();
+      renderProducts();
+      showToast("Logged out of Owner Mode");
+    };
+
+    function updateOwnerUI() {
+      const banner = document.getElementById("adminBanner");
+      const loginBtn = document.getElementById("ownerLoginBtn");
+      const inlineAddBtn = document.getElementById("inlineAddBtn");
+      if (isOwner) {
+        banner.classList.remove("hidden");
+        loginBtn.classList.add("hidden");
+        inlineAddBtn.classList.remove("hidden");
+        inlineAddBtn.classList.add("flex");
+      } else {
+        banner.classList.add("hidden");
+        loginBtn.classList.remove("hidden");
+        inlineAddBtn.classList.add("hidden");
+        inlineAddBtn.classList.remove("flex");
+      }
     }
 
     function applySettingsToUI() {
@@ -563,165 +576,74 @@
       document.getElementById("heroWhatsappLink").href = `https://wa.me/${settings.whatsappNumber}`;
     }
 
-    function openLoginModal() {
-      document.getElementById("ownerPinInput").value = "";
-      document.getElementById("loginError").classList.add("hidden");
-      document.getElementById("loginModal").classList.remove("hidden");
-      document.getElementById("loginModal").classList.add("flex");
-      setTimeout(() => document.getElementById("ownerPinInput").focus(), 100);
-    }
-
-    function closeLoginModal() {
-      document.getElementById("loginModal").classList.add("hidden");
-      document.getElementById("loginModal").classList.remove("flex");
-    }
-
-    function verifyOwnerPin() {
-      const entered = document.getElementById("ownerPinInput").value.trim();
-      if (entered === settings.ownerPin) {
-        isOwner = true;
-        sessionStorage.setItem("dws_owner_logged_in", "true");
-        closeLoginModal();
-        updateOwnerUI();
-        renderProducts();
-        showToast("Owner Edit Mode Unlocked!");
-      } else {
-        document.getElementById("loginError").classList.remove("hidden");
-      }
-    }
-
-    function logoutOwner() {
-      isOwner = false;
-      sessionStorage.removeItem("dws_owner_logged_in");
-      updateOwnerUI();
-      renderProducts();
-      showToast("Logged out of Owner Mode");
-    }
-
-    function updateOwnerUI() {
-      const banner = document.getElementById("adminBanner");
-      const loginBtn = document.getElementById("ownerLoginBtn");
-      const inlineAddBtn = document.getElementById("inlineAddBtn");
-      const header = document.getElementById("mainHeader");
-
-      if (isOwner) {
-        banner.classList.remove("hidden");
-        loginBtn.classList.add("hidden");
-        inlineAddBtn.classList.remove("hidden");
-        inlineAddBtn.classList.add("flex");
-        header.classList.remove("top-0");
-        header.classList.add("md:top-[52px]");
-      } else {
-        banner.classList.add("hidden");
-        loginBtn.classList.remove("hidden");
-        inlineAddBtn.classList.add("hidden");
-        inlineAddBtn.classList.remove("flex");
-        header.classList.add("top-0");
-        header.classList.remove("md:top-[52px]");
-      }
+    function saveData() {
+      try {
+        localStorage.setItem("dws_settings", JSON.stringify(settings));
+        localStorage.setItem("dws_products", JSON.stringify(products));
+      } catch (e) {}
     }
 
     function renderCategories() {
       const container = document.getElementById("categoryTabs");
       container.innerHTML = CATEGORIES.map(cat => {
         const active = cat === selectedCategory;
-        return `
-          <button onclick="selectCategory('${cat}')"
-            class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-              active
-                ? "bg-blue-600 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:border-blue-300"
-            }">
-            ${cat}
-          </button>
-        `;
+        return `<button type="button" onclick="selectCategory('${cat.replace(/'/g, "\'")}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? "bg-blue-600 text-white shadow-xs" : "bg-white text-slate-600 border border-slate-200 hover:border-blue-300"}">${cat}</button>`;
       }).join("");
     }
 
-    function selectCategory(cat) {
+    window.selectCategory = function(cat) {
       selectedCategory = cat;
       renderCategories();
       renderProducts();
-    }
+    };
 
-    function handleSearch(val) {
-      searchQuery = val.toLowerCase().trim();
+    window.handleSearch = function(val) {
+      searchQuery = (val || "").toLowerCase().trim();
       document.getElementById("searchInputDesktop").value = val;
       document.getElementById("searchInputMobile").value = val;
       renderProducts();
-    }
+    };
 
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
       const emptyState = document.getElementById("emptyState");
-
       const filtered = products.filter(p => {
         const matchesCat = selectedCategory === "All Items" || p.category === selectedCategory;
-        const matchesSearch =
-          p.name.toLowerCase().includes(searchQuery) ||
-          p.category.toLowerCase().includes(searchQuery) ||
-          (p.desc && p.desc.toLowerCase().includes(searchQuery));
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery) || p.category.toLowerCase().includes(searchQuery) || (p.desc && p.desc.toLowerCase().includes(searchQuery));
         return matchesCat && matchesSearch;
       });
-
       document.getElementById("productCountLabel").textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}`;
-
       if (filtered.length === 0) {
         grid.innerHTML = "";
         emptyState.classList.remove("hidden");
         return;
       }
-
       emptyState.classList.add("hidden");
       grid.innerHTML = filtered.map(p => {
         const isOut = p.stock === "Out of Stock";
-        const stockBadgeColor =
-          p.stock === "In Stock"
-            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-            : p.stock === "Limited Stock"
-            ? "bg-amber-50 text-amber-700 border-amber-200"
-            : "bg-red-50 text-red-700 border-red-200";
-
+        const stockBadgeColor = p.stock === "In Stock" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : p.stock === "Limited Stock" ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-red-50 text-red-700 border-red-200";
         const imgUrl = p.image || "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=600&q=80";
-
         return `
           <div class="product-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
             <div class="relative h-48 bg-slate-100 overflow-hidden">
               <img src="${imgUrl}" alt="${p.name}" class="product-img w-full h-full object-cover transition duration-300" />
               ${p.badge ? `<span class="absolute top-3 left-3 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-xs">${p.badge}</span>` : ""}
-              <span class="absolute bottom-3 right-3 text-[11px] font-bold px-2 py-0.5 rounded-md border ${stockBadgeColor}">
-                ${p.stock}
-              </span>
+              <span class="absolute bottom-3 right-3 text-[11px] font-bold px-2 py-0.5 rounded-md border ${stockBadgeColor}">${p.stock}</span>
             </div>
-
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
               <div>
                 <p class="text-[11px] font-semibold text-blue-600 uppercase tracking-wide">${p.category}</p>
                 <h3 class="font-bold text-slate-900 text-base mt-0.5 line-clamp-2">${p.name}</h3>
                 <p class="text-xs text-slate-500 mt-1 line-clamp-2">${p.desc || ""}</p>
               </div>
-
               <div class="pt-2 border-t border-slate-100 space-y-2.5">
                 <div class="flex items-center justify-between">
                   <span class="text-lg font-extrabold text-slate-900">Rs. ${Number(p.price).toLocaleString()}</span>
-                  <button onclick="addToCart('${p.id}')" ${isOut ? "disabled" : ""}
-                    class="${isOut ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 text-white"} px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                  <button type="button" onclick="addToCart('${p.id}')" ${isOut ? "disabled" : ""} class="${isOut ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 text-white"} px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
                     <i class="fa-solid fa-cart-plus"></i> ${isOut ? "Sold Out" : "Add to Cart"}
                   </button>
                 </div>
-
-                ${
-                  isOwner
-                    ? `<div class="flex items-center gap-2 pt-2 border-t border-dashed border-amber-300">
-                        <button onclick="openProductModal('${p.id}')" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 py-1.5 rounded-lg text-xs font-bold transition">
-                          <i class="fa-solid fa-pen-to-square"></i> Edit
-                        </button>
-                        <button onclick="deleteProduct('${p.id}')" class="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-1.5 rounded-lg text-xs font-bold transition">
-                          <i class="fa-solid fa-trash"></i> Delete
-                        </button>
-                      </div>`
-                    : ""
-                }
+                ${isOwner ? `<div class="flex items-center gap-2 pt-2 border-t border-dashed border-amber-300"><button type="button" onclick="openProductModal('${p.id}')" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 py-1.5 rounded-lg text-xs font-bold transition"><i class="fa-solid fa-pen-to-square"></i> Edit</button><button type="button" onclick="deleteProduct('${p.id}')" class="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-1.5 rounded-lg text-xs font-bold transition"><i class="fa-solid fa-trash"></i> Delete</button></div>` : ""}
               </div>
             </div>
           </div>
@@ -729,11 +651,9 @@
       }).join("");
     }
 
-    function openProductModal(id = null) {
+    window.openProductModal = function(id = null) {
       if (!isOwner) return;
-      const modal = document.getElementById("productModal");
       const preview = document.getElementById("imagePreview");
-
       if (id) {
         const p = products.find(item => item.id === id);
         if (!p) return;
@@ -746,12 +666,7 @@
         document.getElementById("prodBadge").value = p.badge || "";
         document.getElementById("prodImage").value = p.image || "";
         document.getElementById("prodDesc").value = p.desc || "";
-        if (p.image) {
-          preview.src = p.image;
-          preview.classList.remove("hidden");
-        } else {
-          preview.classList.add("hidden");
-        }
+        if (p.image) { preview.src = p.image; preview.classList.remove("hidden"); } else { preview.classList.add("hidden"); }
       } else {
         document.getElementById("productModalTitle").textContent = "Add New Product";
         document.getElementById("editProductId").value = "";
@@ -764,17 +679,12 @@
         document.getElementById("prodDesc").value = "";
         preview.classList.add("hidden");
       }
+      showModalById("productModal");
+    };
 
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
+    window.closeProductModal = function() { hideModalById("productModal"); };
 
-    function closeProductModal() {
-      document.getElementById("productModal").classList.add("hidden");
-      document.getElementById("productModal").classList.remove("flex");
-    }
-
-    function handleImageUpload(event) {
+    window.handleImageUpload = function(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -786,8 +696,7 @@
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
           document.getElementById("prodImage").value = dataUrl;
           const preview = document.getElementById("imagePreview");
@@ -797,9 +706,9 @@
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
-    }
+    };
 
-    function saveProduct() {
+    window.saveProduct = function() {
       if (!isOwner) return;
       const id = document.getElementById("editProductId").value;
       const name = document.getElementById("prodName").value.trim();
@@ -809,73 +718,46 @@
       const badge = document.getElementById("prodBadge").value.trim();
       const image = document.getElementById("prodImage").value.trim();
       const desc = document.getElementById("prodDesc").value.trim();
-
-      if (!name || isNaN(price) || price < 0) {
-        alert("Please enter a valid product name and price.");
-        return;
-      }
-
+      if (!name || isNaN(price) || price < 0) { alert("Please enter a valid product name and price."); return; }
       if (id) {
         const idx = products.findIndex(p => p.id === id);
-        if (idx !== -1) {
-          products[idx] = { id, name, category, price, stock, badge, image, desc };
-        }
+        if (idx !== -1) products[idx] = { id, name, category, price, stock, badge, image, desc };
         showToast("Product updated! Export products.json to publish.");
       } else {
-        products.unshift({
-          id: "p_" + Date.now(),
-          name,
-          category,
-          price,
-          stock,
-          badge,
-          image,
-          desc
-        });
+        products.unshift({ id: "p_" + Date.now(), name, category, price, stock, badge, image, desc });
         showToast("Product added! Export products.json to publish.");
       }
-
       saveData();
       closeProductModal();
       renderProducts();
-    }
+    };
 
-    function deleteProduct(id) {
-      if (!isOwner) return;
-      if (!confirm("Are you sure you want to delete this product?")) return;
+    window.deleteProduct = function(id) {
+      if (!isOwner || !confirm("Delete this product?")) return;
       products = products.filter(p => p.id !== id);
       cart = cart.filter(c => c.id !== id);
       saveData();
-      localStorage.setItem("dws_cart", JSON.stringify(cart));
       renderProducts();
       renderCart();
       showToast("Product deleted");
-    }
+    };
 
-    function openSettingsModal() {
+    window.openSettingsModal = function() {
       if (!isOwner) return;
       document.getElementById("setShopName").value = settings.shopName;
       document.getElementById("setShopAddress").value = settings.shopAddress;
       document.getElementById("setWhatsapp").value = settings.whatsappNumber;
       document.getElementById("setPhone").value = settings.displayPhone;
       document.getElementById("setOwnerPin").value = settings.ownerPin;
+      showModalById("settingsModal");
+    };
 
-      document.getElementById("settingsModal").classList.remove("hidden");
-      document.getElementById("settingsModal").classList.add("flex");
-    }
+    window.closeSettingsModal = function() { hideModalById("settingsModal"); };
 
-    function closeSettingsModal() {
-      document.getElementById("settingsModal").classList.add("hidden");
-      document.getElementById("settingsModal").classList.remove("flex");
-    }
-
-    function saveSettings() {
+    window.saveSettings = function() {
       if (!isOwner) return;
       const newPin = document.getElementById("setOwnerPin").value.trim();
-      if (newPin.length < 4) {
-        alert("Owner PIN must be at least 4 characters.");
-        return;
-      }
+      if (newPin.length < 4) { alert("Owner PIN must be at least 4 characters."); return; }
       settings = {
         shopName: document.getElementById("setShopName").value.trim() || DEFAULT_SETTINGS.shopName,
         shopAddress: document.getElementById("setShopAddress").value.trim() || DEFAULT_SETTINGS.shopAddress,
@@ -887,18 +769,11 @@
       applySettingsToUI();
       closeSettingsModal();
       showToast("Shop settings saved!");
-    }
+    };
 
-    // Exports central catalog file named exactly products.json (excludes private ownerPin)
-    function exportCatalogJson() {
-      const publicSettings = {
-        shopName: settings.shopName,
-        shopAddress: settings.shopAddress,
-        whatsappNumber: settings.whatsappNumber,
-        displayPhone: settings.displayPhone
-      };
+    window.exportCatalogJson = function() {
       const payload = {
-        settings: publicSettings,
+        settings: { shopName: settings.shopName, shopAddress: settings.shopAddress, whatsappNumber: settings.whatsappNumber, displayPhone: settings.displayPhone },
         products,
         updatedAt: new Date().toISOString()
       };
@@ -909,182 +784,147 @@
       a.download = "products.json";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Downloaded products.json — upload to GitHub!");
-    }
+      showToast("Downloaded products.json!");
+    };
 
-    function exportBackup() {
-      const data = { settings, products, exportedAt: new Date().toISOString() };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    window.exportBackup = function() {
+      const blob = new Blob([JSON.stringify({ settings, products }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `DWS_Shop_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `DWS_Backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-    }
+    };
 
-    function importBackup(event) {
+    window.importBackup = function(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed.products && Array.isArray(parsed.products)) {
+          if (Array.isArray(parsed.products)) {
             products = parsed.products;
             if (parsed.settings) settings = { ...settings, ...parsed.settings };
             saveData();
             applySettingsToUI();
             renderProducts();
             closeSettingsModal();
-            showToast("JSON data loaded successfully!");
-          } else {
-            alert("Invalid JSON file format.");
+            showToast("JSON loaded!");
           }
-        } catch (err) {
-          alert("Error reading JSON file.");
-        }
+        } catch (err) { alert("Invalid JSON file."); }
       };
       reader.readAsText(file);
-    }
+    };
 
-    function toggleCart(open) {
+    window.toggleCart = function(open) {
       const drawer = document.getElementById("cartDrawer");
       if (open) drawer.classList.remove("hidden");
       else drawer.classList.add("hidden");
-    }
+    };
 
-    function addToCart(id) {
+    window.addToCart = function(id) {
       const existing = cart.find(item => item.id === id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ id, qty: 1 });
-      }
-      localStorage.setItem("dws_cart", JSON.stringify(cart));
+      if (existing) existing.qty += 1;
+      else cart.push({ id, qty: 1 });
+      try { localStorage.setItem("dws_cart", JSON.stringify(cart)); } catch (e) {}
       renderCart();
       showToast("Added to cart!");
-    }
+    };
 
-    function updateQty(id, delta) {
+    window.updateQty = function(id, delta) {
       const item = cart.find(c => c.id === id);
       if (!item) return;
       item.qty += delta;
-      if (item.qty <= 0) {
-        cart = cart.filter(c => c.id !== id);
-      }
-      localStorage.setItem("dws_cart", JSON.stringify(cart));
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+      try { localStorage.setItem("dws_cart", JSON.stringify(cart)); } catch (e) {}
       renderCart();
-    }
+    };
 
     function renderCart() {
       const container = document.getElementById("cartItemsContainer");
       const badge = document.getElementById("cartBadge");
       const totalEl = document.getElementById("cartTotal");
-
-      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-      badge.textContent = totalItems;
-
+      badge.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
       if (cart.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-12 text-slate-400">
-            <i class="fa-solid fa-basket-shopping text-4xl mb-2"></i>
-            <p class="text-sm font-semibold">Your cart is empty</p>
-            <p class="text-xs mt-1">Add items from the catalog to order via WhatsApp.</p>
-          </div>
-        `;
+        container.innerHTML = `<div class="text-center py-12 text-slate-400"><i class="fa-solid fa-basket-shopping text-4xl mb-2"></i><p class="text-sm font-semibold">Your cart is empty</p></div>`;
         totalEl.textContent = "Rs. 0";
         return;
       }
-
       let grandTotal = 0;
       container.innerHTML = cart.map(item => {
         const p = products.find(prod => prod.id === item.id);
         if (!p) return "";
-        const lineTotal = p.price * item.qty;
-        grandTotal += lineTotal;
-        return `
-          <div class="flex items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-            <div class="flex-1 min-w-0">
-              <h4 class="font-bold text-sm text-slate-900 truncate">${p.name}</h4>
-              <p class="text-xs text-slate-500">Rs. ${Number(p.price).toLocaleString()} x ${item.qty}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="updateQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100">-</button>
-              <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
-              <button onclick="updateQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100">+</button>
-            </div>
-          </div>
-        `;
+        grandTotal += p.price * item.qty;
+        return `<div class="flex items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200"><div class="flex-1 min-w-0"><h4 class="font-bold text-sm text-slate-900 truncate">${p.name}</h4><p class="text-xs text-slate-500">Rs. ${Number(p.price).toLocaleString()} x ${item.qty}</p></div><div class="flex items-center gap-2"><button type="button" onclick="updateQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold">-</button><span class="text-xs font-extrabold w-5 text-center">${item.qty}</span><button type="button" onclick="updateQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold">+</button></div></div>`;
       }).join("");
-
       totalEl.textContent = `Rs. ${grandTotal.toLocaleString()}`;
     }
 
-    function toggleAddressField() {
+    window.toggleAddressField = function() {
       const method = document.getElementById("deliveryMethod").value;
       const addrInput = document.getElementById("custAddress");
       if (method === "Courier Delivery") addrInput.classList.remove("hidden");
       else addrInput.classList.add("hidden");
-    }
+    };
 
-    function checkoutWhatsApp() {
-      if (cart.length === 0) {
-        alert("Your cart is empty!");
-        return;
-      }
+    window.checkoutWhatsApp = function() {
+      if (cart.length === 0) { alert("Your cart is empty!"); return; }
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const method = document.getElementById("deliveryMethod").value;
       const address = document.getElementById("custAddress").value.trim();
-
-      if (!name || !phone) {
-        alert("Please enter your Name and Phone Number.");
-        return;
-      }
-      if (method === "Courier Delivery" && !address) {
-        alert("Please enter your Delivery Address.");
-        return;
-      }
-
+      if (!name || !phone) { alert("Please enter Name and Phone."); return; }
+      if (method === "Courier Delivery" && !address) { alert("Please enter Delivery Address."); return; }
       let total = 0;
-      let lines = cart.map((item, idx) => {
+      const lines = cart.map((item, idx) => {
         const p = products.find(prod => prod.id === item.id);
         if (!p) return "";
         const sub = p.price * item.qty;
         total += sub;
         return `${idx + 1}. ${p.name} (x${item.qty}) - Rs. ${sub.toLocaleString()}`;
       }).filter(Boolean);
-
-      const message = [
-        `*NEW ORDER - ${settings.shopName}*`,
-        `-----------------------------`,
-        `*Customer:* ${name}`,
-        `*Phone:* ${phone}`,
-        `*Method:* ${method}`,
-        method === "Courier Delivery" ? `*Address:* ${address}` : null,
-        `-----------------------------`,
-        `*Order Items:*`,
-        ...lines,
-        `-----------------------------`,
-        `*Total Amount: Rs. ${total.toLocaleString()}*`
-      ].filter(Boolean).join("
-");
-
-      const url = `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(message)}`;
-      window.open(url, "_blank");
-    }
+      const msg = [`*NEW ORDER - ${settings.shopName}*`, `-----------------------------`, `*Customer:* ${name}`, `*Phone:* ${phone}`, `*Method:* ${method}`, method === "Courier Delivery" ? `*Address:* ${address}` : null, `-----------------------------`, `*Order Items:*`, ...lines, `-----------------------------`, `*Total Amount: Rs. ${total.toLocaleString()}*`].filter(Boolean).join("\n");
+      window.open(`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
       document.getElementById("toastMsg").textContent = msg;
       toast.classList.remove("hidden");
-      toast.classList.add("flex");
-      setTimeout(() => {
-        toast.classList.add("hidden");
-        toast.classList.remove("flex");
-      }, 2500);
+      toast.style.display = "flex";
+      setTimeout(() => { toast.classList.add("hidden"); toast.style.display = "none"; }, 2500);
     }
+
+    document.getElementById("currentYear").textContent = new Date().getFullYear();
+    applySettingsToUI();
+    updateOwnerUI();
+    renderCategories();
+    renderProducts();
+    renderCart();
+
+    fetch("./products.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(data) {
+        if (data && Array.isArray(data.products)) {
+          products = data.products;
+          if (data.settings) {
+            settings = {
+              shopName: data.settings.shopName || settings.shopName,
+              shopAddress: data.settings.shopAddress || settings.shopAddress,
+              whatsappNumber: data.settings.whatsappNumber || settings.whatsappNumber,
+              displayPhone: data.settings.displayPhone || settings.displayPhone,
+              ownerPin: settings.ownerPin
+            };
+          }
+          saveData();
+          applySettingsToUI();
+          renderProducts();
+          renderCart();
+        }
+      })
+      .catch(function() {});
   </script>
 </body>
 </html>
