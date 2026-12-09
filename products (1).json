@@ -1,0 +1,91 @@
+{
+  "settings": {
+    "shopName": "DWS Communication & Book Shop",
+    "shopAddress": "No. 16, Haputale Road, Wellawaya",
+    "whatsappNumber": "94777633113",
+    "displayPhone": "+94 777633113"
+  },
+  "products": [
+    {
+      "id": "p1",
+      "name": "Heavy-Duty Waterproof School Bag",
+      "category": "School Bags & Bottles",
+      "price": 3850,
+      "stock": "In Stock",
+      "badge": "Direct Import",
+      "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
+      "desc": "Multi-compartment ergonomic school backpack with padded laptop sleeve and bottle pockets."
+    },
+    {
+      "id": "p2",
+      "name": "Insulated Stainless Steel Water Bottle (750ml)",
+      "category": "School Bags & Bottles",
+      "price": 1650,
+      "stock": "In Stock",
+      "badge": "Popular",
+      "image": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80",
+      "desc": "Double-wall vacuum insulated stainless steel flask. Keeps drinks cold for 24h or hot for 12h."
+    },
+    {
+      "id": "p3",
+      "name": "Stainless Steel Compartment Lunch Box",
+      "category": "School Bags & Bottles",
+      "price": 1950,
+      "stock": "In Stock",
+      "badge": "New Arrival",
+      "image": "https://images.unsplash.com/photo-1543362906-acfc16c67564?auto=format&fit=crop&w=600&q=80",
+      "desc": "Leak-proof food-grade steel lunch box with secure clip locks, ideal for school and office."
+    },
+    {
+      "id": "p4",
+      "name": "CR Exercise Book Bundle (160 Pages - Pack of 5)",
+      "category": "Books & Stationery",
+      "price": 1150,
+      "stock": "In Stock",
+      "badge": "Wholesale Value",
+      "image": "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=600&q=80",
+      "desc": "High-brightness ruled exercise books for school and tuition students."
+    },
+    {
+      "id": "p5",
+      "name": "Wireless Bluetooth Karaoke Speaker + Dual Mic",
+      "category": "Speakers & Electronics",
+      "price": 4900,
+      "stock": "Limited Stock",
+      "badge": "Hot Item",
+      "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80",
+      "desc": "Portable RGB party speaker with wireless microphones, TF card, USB, and Bluetooth 5.3."
+    },
+    {
+      "id": "p6",
+      "name": "33W Fast Charger & Braided Type-C Cable Set",
+      "category": "Mobile Accessories",
+      "price": 2200,
+      "stock": "In Stock",
+      "badge": "Warranty",
+      "image": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80",
+      "desc": "High-speed power adapter with durable fast-charging USB Type-C cable."
+    },
+    {
+      "id": "p7",
+      "name": "A4 Color Laser Printout & Spiral Binding",
+      "category": "Print & Design Services",
+      "price": 250,
+      "stock": "In Stock",
+      "badge": "Same-Day Service",
+      "image": "https://images.unsplash.com/photo-1562564055-71e051d33c19?auto=format&fit=crop&w=600&q=80",
+      "desc": "High-resolution color printing, Sinhala/English typesetting, laminating, and binding."
+    },
+    {
+      "id": "p8",
+      "name": "Complete Geometry Box & Gel Pen Set",
+      "category": "Books & Stationery",
+      "price": 780,
+      "stock": "In Stock",
+      "badge": "",
+      "image": "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80",
+      "desc": "Metal mathematical instrument box paired with smooth blue, black, and red gel pens."
+    }
+  ],
+  "updatedAt": "2026-12-09T11:09:49.120Z"
+}
