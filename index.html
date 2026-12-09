@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DWS Communication & Book Shop | Wellawaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .product-card:hover .product-img { transform: scale(1.05); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Owner Admin Banner (Visible only when logged in) -->
+  <div id="adminBanner" class="hidden bg-amber-500 text-slate-950 px-4 py-2.5 text-sm font-semibold sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-shield-halved text-lg"></i>
+        <span>OWNER EDIT MODE ACTIVE — You can now add, edit, or delete products &amp; settings.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openProductModal()" class="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-800 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i> Add Product
+        </button>
+        <button onclick="openSettingsModal()" class="bg-white/90 text-slate-900 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-white transition flex items-center gap-1.5">
+          <i class="fa-solid fa-gear"></i> Shop Settings &amp; Backup
+        </button>
+        <button onclick="logoutOwner()" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-700 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header / Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40" id="mainHeader">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          DWS
+        </div>
+        <div>
+          <h1 id="headerShopName" class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">DWS Communication &amp; Book Shop</h1>
+          <p id="headerShopAddress" class="text-xs text-slate-500 hidden sm:block">No. 16, Haputale Road, Wellawaya</p>
+        </div>
+      </div>
+
+      <!-- Search Bar (Desktop) -->
+      <div class="hidden md:flex flex-1 max-w-md mx-4">
+        <div class="relative w-full">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="searchInputDesktop" oninput="handleSearch(this.value)" placeholder="Search stationery, school bags, accessories..."
+            class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-sm outline-none transition" />
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="ownerLoginBtn" onclick="openLoginModal()" class="text-slate-600 hover:text-blue-600 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 hover:border-blue-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-lock"></i>
+          <span class="hidden sm:inline">Owner Login</span>
+        </button>
+
+        <button onclick="toggleCart(true)" class="relative bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cartBadge" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Bar (Mobile) -->
+    <div class="md:hidden px-4 pb-3">
+      <div class="relative w-full">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input type="text" id="searchInputMobile" oninput="handleSearch(this.value)" placeholder="Search products..."
+          class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-sm outline-none transition" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 flex flex-col md:flex-row items-center justify-between gap-8">
+      <div class="max-w-xl space-y-4 text-center md:text-left">
+        <span class="inline-block bg-blue-500/30 border border-blue-400/30 text-blue-100 text-xs font-semibold px-3 py-1 rounded-full">
+          Retail &amp; Wholesale • Wellawaya
+        </span>
+        <h2 id="heroTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+          Quality Stationery, School Supplies &amp; Mobile Accessories
+        </h2>
+        <p id="heroSubtitle" class="text-blue-100 text-sm sm:text-base leading-relaxed">
+          Order online for quick store pickup at No. 16, Haputale Road, Wellawaya or islandwide courier delivery via WhatsApp.
+        </p>
+        <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+          <a href="#catalog" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">
+            Browse Products
+          </a>
+          <a id="heroWhatsappLink" href="https://wa.me/94770000000" target="_blank" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+            <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i> Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Service Highlights -->
+      <div class="grid grid-cols-2 gap-3 w-full md:w-auto max-w-md">
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl">
+          <i class="fa-solid fa-book-open text-amber-400 text-xl mb-2"></i>
+          <h3 class="font-bold text-sm">Books &amp; Stationery</h3>
+          <p class="text-xs text-blue-100 mt-1">Exercise books, pens, office &amp; school items</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl">
+          <i class="fa-solid fa-bag-shopping text-amber-400 text-xl mb-2"></i>
+          <h3 class="font-bold text-sm">Bags &amp; Bottles</h3>
+          <p class="text-xs text-blue-100 mt-1">Imported school bags, steel bottles &amp; lunch boxes</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl">
+          <i class="fa-solid fa-headphones text-amber-400 text-xl mb-2"></i>
+          <h3 class="font-bold text-sm">Mobile &amp; Audio</h3>
+          <p class="text-xs text-blue-100 mt-1">Chargers, cables, handsfree &amp; karaoke speakers</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 p-4 rounded-2xl">
+          <i class="fa-solid fa-print text-amber-400 text-xl mb-2"></i>
+          <h3 class="font-bold text-sm">Print &amp; Design</h3>
+          <p class="text-xs text-blue-100 mt-1">Typesetting, graphic design, printout &amp; binding</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Product Catalog -->
+  <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Category Filter Pills & Add Button -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Injected via JS -->
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <span id="productCountLabel" class="text-xs font-medium text-slate-500">0 items</span>
+        <button id="inlineAddBtn" onclick="openProductModal()" class="hidden bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i> Add New Item
+        </button>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <!-- Product cards rendered here -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+      <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
+      <h3 class="text-lg font-bold text-slate-700">No products found</h3>
+      <p class="text-sm text-slate-500 mt-1">Try selecting another category or clearing your search.</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div>
+        <div class="flex items-center gap-2.5 text-white font-extrabold text-lg mb-3">
+          <span class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-sm">DWS</span>
+          <span id="footerShopName">DWS Communication &amp; Book Shop</span>
+        </div>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Your trusted destination in Wellawaya for school stationery, imported bags, steel bottles, mobile accessories, and professional printing services.
+        </p>
+      </div>
+      <div>
+        <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Visit Our Shop</h4>
+        <ul class="space-y-2 text-sm text-slate-400">
+          <li><i class="fa-solid fa-location-dot text-blue-400 w-5"></i> <span id="footerAddress">No. 16, Haputale Road, Wellawaya</span></li>
+          <li><i class="fa-solid fa-phone text-blue-400 w-5"></i> <span id="footerPhone">+94 77 000 0000</span></li>
+          <li><i class="fa-solid fa-clock text-blue-400 w-5"></i> Mon - Sat: 8:00 AM – 7:30 PM</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Quick Order Info</h4>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Add items to your cart and send your order directly via WhatsApp. Both Store Pickup and Courier Delivery options are available.
+        </p>
+      </div>
+    </div>
+    <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+      &copy; <span id="currentYear"></span> DWS Communication &amp; Book Shop. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- Shopping Cart Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="toggleCart(false)"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-cart-shopping text-blue-600"></i>
+          <h3 class="font-extrabold text-slate-900">Your Order Cart</h3>
+        </div>
+        <button onclick="toggleCart(false)" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Cart Items -->
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <!-- Rendered via JS -->
+      </div>
+
+      <!-- Checkout Form -->
+      <div id="cartFooter" class="border-t border-slate-200 p-4 bg-slate-50 space-y-3">
+        <div class="flex items-center justify-between text-base font-extrabold text-slate-900">
+          <span>Total Amount</span>
+          <span id="cartTotal">Rs. 0</span>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <input type="text" id="custName" placeholder="Your Name *" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500" />
+          <input type="tel" id="custPhone" placeholder="Your Phone Number *" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500" />
+          <select id="deliveryMethod" onchange="toggleAddressField()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500">
+            <option value="Store Pickup (Wellawaya)">Store Pickup (No. 16, Haputale Rd, Wellawaya)</option>
+            <option value="Courier Delivery">Islandwide Courier Delivery</option>
+          </select>
+          <input type="text" id="custAddress" placeholder="Delivery Address *" class="hidden w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500" />
+        </div>
+
+        <button onclick="checkoutWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+          <i class="fa-brands fa-whatsapp text-lg"></i> Send Order via WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Login Modal -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeLoginModal()"></div>
+    <div class="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-blue-600"></i> Owner Login
+        </h3>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-slate-500">Enter your Owner PIN to add, edit, or delete store products. (Default PIN: <strong>1234</strong>)</p>
+      <div>
+        <input type="password" id="ownerPinInput" onkeydown="if(event.key==='Enter') verifyOwnerPin()" placeholder="Enter Owner PIN"
+          class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-center text-lg tracking-widest font-bold outline-none focus:border-blue-600" />
+        <p id="loginError" class="hidden text-xs text-red-600 font-semibold mt-1.5 text-center">Incorrect PIN. Please try again.</p>
+      </div>
+      <button onclick="verifyOwnerPin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+        Unlock Edit Mode
+      </button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Product Modal (Owner Only) -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeProductModal()"></div>
+    <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="productModalTitle" class="font-extrabold text-lg text-slate-900">Add New Product</h3>
+        <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <input type="hidden" id="editProductId" />
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Product Name *</label>
+          <input type="text" id="prodName" placeholder="e.g. Atlas CR Book 160 Pages" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+            <select id="prodCategory" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500">
+              <option value="Books & Stationery">Books &amp; Stationery</option>
+              <option value="School Bags & Bottles">School Bags &amp; Bottles</option>
+              <option value="Mobile Accessories">Mobile Accessories</option>
+              <option value="Speakers & Electronics">Speakers &amp; Electronics</option>
+              <option value="Print & Design Services">Print &amp; Design Services</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Price (LKR) *</label>
+            <input type="number" id="prodPrice" placeholder="e.g. 450" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Stock Status</label>
+            <select id="prodStock" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500">
+              <option value="In Stock">In Stock</option>
+              <option value="Limited Stock">Limited Stock</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Badge (Optional)</label>
+            <input type="text" id="prodBadge" placeholder="e.g. New Arrival / Wholesale" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Product Photo (Upload from Device or Paste URL)</label>
+          <div class="flex items-center gap-2">
+            <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 transition flex items-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-camera"></i> Upload Photo
+              <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+            </label>
+            <input type="text" id="prodImage" placeholder="Or paste image URL..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs outline-none focus:border-blue-500" />
+          </div>
+          <img id="imagePreview" src="" alt="Preview" class="hidden mt-2 h-28 w-28 object-cover rounded-xl border border-slate-200" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Short Description</label>
+          <textarea id="prodDesc" rows="2" placeholder="Details, size, brand, or wholesale note..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeProductModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button onclick="saveProduct()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl text-sm font-bold shadow-sm">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Settings & Backup Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeSettingsModal()"></div>
+    <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-extrabold text-lg text-slate-900">Shop Settings &amp; Data Backup</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Shop Name</label>
+          <input type="text" id="setShopName" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Shop Address</label>
+          <input type="text" id="setShopAddress" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Number (with 94)</label>
+            <input type="text" id="setWhatsapp" placeholder="94771234567" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Display Phone Number</label>
+            <input type="text" id="setPhone" placeholder="+94 77 123 4567" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Change Owner PIN</label>
+          <input type="text" id="setOwnerPin" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold" />
+        </div>
+        <button onclick="saveSettings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">
+          Save Shop Settings
+        </button>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="border-t border-slate-200 pt-4 space-y-2.5">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Backup &amp; Restore Catalog</h4>
+        <p class="text-xs text-slate-500">Download a backup file of all your products and settings, or restore from a previous backup.</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportBackup()" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Download Backup (.json)
+          </button>
+          <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i> Restore Backup
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-semibold items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMsg">Saved!</span>
+  </div>
+
+  <script>
+    // Default Initial Data tailored for DWS Communication & Book Shop
+    const DEFAULT_SETTINGS = {
+      shopName: "DWS Communication & Book Shop",
+      shopAddress: "No. 16, Haputale Road, Wellawaya",
+      whatsappNumber: "94770000000",
+      displayPhone: "+94 77 000 0000",
+      ownerPin: "1234"
+    };
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "p1",
+        name: "Heavy-Duty Waterproof School Bag",
+        category: "School Bags & Bottles",
+        price: 3850,
+        stock: "In Stock",
+        badge: "Direct Import",
+        image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
+        desc: "Multi-compartment ergonomic school backpack with padded laptop sleeve and bottle pockets."
+      },
+      {
+        id: "p2",
+        name: "Insulated Stainless Steel Water Bottle (750ml)",
+        category: "School Bags & Bottles",
+        price: 1650,
+        stock: "In Stock",
+        badge: "Popular",
+        image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80",
+        desc: "Double-wall vacuum insulated stainless steel flask. Keeps drinks cold for 24h or hot for 12h."
+      },
+      {
+        id: "p3",
+        name: "Stainless Steel Compartment Lunch Box",
+        category: "School Bags & Bottles",
+        price: 1950,
+        stock: "In Stock",
+        badge: "New Arrival",
+        image: "https://images.unsplash.com/photo-1543362906-acfc16c67564?auto=format&fit=crop&w=600&q=80",
+        desc: "Leak-proof food-grade steel lunch box with secure clip locks, ideal for school and office."
+      },
+      {
+        id: "p4",
+        name: "CR Exercise Book Bundle (160 Pages - Pack of 5)",
+        category: "Books & Stationery",
+        price: 1150,
+        stock: "In Stock",
+        badge: "Wholesale Value",
+        image: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=600&q=80",
+        desc: "High-brightness ruled exercise books for school and tuition students."
+      },
+      {
+        id: "p5",
+        name: "Wireless Bluetooth Karaoke Speaker + Dual Mic",
+        category: "Speakers & Electronics",
+        price: 4900,
+        stock: "Limited Stock",
+        badge: "Hot Item",
+        image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80",
+        desc: "Portable RGB party speaker with wireless microphones, TF card, USB, and Bluetooth 5.3."
+      },
+      {
+        id: "p6",
+        name: "33W Fast Charger & Braided Type-C Cable Set",
+        category: "Mobile Accessories",
+        price: 2200,
+        stock: "In Stock",
+        badge: "Warranty",
+        image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80",
+        desc: "High-speed power adapter with durable fast-charging USB Type-C cable."
+      },
+      {
+        id: "p7",
+        name: "A4 Color Laser Printout & Spiral Binding",
+        category: "Print & Design Services",
+        price: 250,
+        stock: "In Stock",
+        badge: "Same-Day Service",
+        image: "https://images.unsplash.com/photo-1562564055-71e051d33c19?auto=format&fit=crop&w=600&q=80",
+        desc: "High-resolution color printing, Sinhala/English typesetting, laminating, and binding."
+      },
+      {
+        id: "p8",
+        name: "Complete Geometry Box & Gel Pen Set",
+        category: "Books & Stationery",
+        price: 780,
+        stock: "In Stock",
+        badge: "",
+        image: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80",
+        desc: "Metal mathematical instrument box paired with smooth blue, black, and red gel pens."
+      }
+    ];
+
+    const CATEGORIES = [
+      "All Items",
+      "Books & Stationery",
+      "School Bags & Bottles",
+      "Mobile Accessories",
+      "Speakers & Electronics",
+      "Print & Design Services"
+    ];
+
+    // State
+    let settings = JSON.parse(localStorage.getItem("dws_settings")) || { ...DEFAULT_SETTINGS };
+    let products = JSON.parse(localStorage.getItem("dws_products")) || [...DEFAULT_PRODUCTS];
+    let cart = JSON.parse(localStorage.getItem("dws_cart")) || [];
+    let isOwner = sessionStorage.getItem("dws_owner_logged_in") === "true";
+    let selectedCategory = "All Items";
+    let searchQuery = "";
+
+    // Initialize
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("currentYear").textContent = new Date().getFullYear();
+      applySettingsToUI();
+      updateOwnerUI();
+      renderCategories();
+      renderProducts();
+      renderCart();
+    });
+
+    function saveData() {
+      localStorage.setItem("dws_settings", JSON.stringify(settings));
+      localStorage.setItem("dws_products", JSON.stringify(products));
+    }
+
+    function applySettingsToUI() {
+      document.title = `${settings.shopName} | Wellawaya`;
+      document.getElementById("headerShopName").textContent = settings.shopName;
+      document.getElementById("headerShopAddress").textContent = settings.shopAddress;
+      document.getElementById("footerShopName").textContent = settings.shopName;
+      document.getElementById("footerAddress").textContent = settings.shopAddress;
+      document.getElementById("footerPhone").textContent = settings.displayPhone;
+      document.getElementById("heroWhatsappLink").href = `https://wa.me/${settings.whatsappNumber}`;
+    }
+
+    // Owner Auth
+    function openLoginModal() {
+      document.getElementById("ownerPinInput").value = "";
+      document.getElementById("loginError").classList.add("hidden");
+      document.getElementById("loginModal").classList.remove("hidden");
+      document.getElementById("loginModal").classList.add("flex");
+      setTimeout(() => document.getElementById("ownerPinInput").focus(), 100);
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.add("hidden");
+      document.getElementById("loginModal").classList.remove("flex");
+    }
+
+    function verifyOwnerPin() {
+      const entered = document.getElementById("ownerPinInput").value.trim();
+      if (entered === settings.ownerPin) {
+        isOwner = true;
+        sessionStorage.setItem("dws_owner_logged_in", "true");
+        closeLoginModal();
+        updateOwnerUI();
+        renderProducts();
+        showToast("Owner Edit Mode Unlocked!");
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    }
+
+    function logoutOwner() {
+      isOwner = false;
+      sessionStorage.removeItem("dws_owner_logged_in");
+      updateOwnerUI();
+      renderProducts();
+      showToast("Logged out of Owner Mode");
+    }
+
+    function updateOwnerUI() {
+      const banner = document.getElementById("adminBanner");
+      const loginBtn = document.getElementById("ownerLoginBtn");
+      const inlineAddBtn = document.getElementById("inlineAddBtn");
+      const header = document.getElementById("mainHeader");
+
+      if (isOwner) {
+        banner.classList.remove("hidden");
+        loginBtn.classList.add("hidden");
+        inlineAddBtn.classList.remove("hidden");
+        inlineAddBtn.classList.add("flex");
+        header.classList.remove("top-0");
+        header.classList.add("top-[44px]");
+      } else {
+        banner.classList.add("hidden");
+        loginBtn.classList.remove("hidden");
+        inlineAddBtn.classList.add("hidden");
+        inlineAddBtn.classList.remove("flex");
+        header.classList.add("top-0");
+        header.classList.remove("top-[44px]");
+      }
+    }
+
+    // Filtering & Rendering
+    function renderCategories() {
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === selectedCategory;
+        return `
+          <button onclick="selectCategory('${cat}')"
+            class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+              active
+                ? "bg-blue-600 text-white shadow-xs"
+                : "bg-white text-slate-600 border border-slate-200 hover:border-blue-300"
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.toLowerCase().trim();
+      document.getElementById("searchInputDesktop").value = val;
+      document.getElementById("searchInputMobile").value = val;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const emptyState = document.getElementById("emptyState");
+
+      const filtered = products.filter(p => {
+        const matchesCat = selectedCategory === "All Items" || p.category === selectedCategory;
+        const matchesSearch =
+          p.name.toLowerCase().includes(searchQuery) ||
+          p.category.toLowerCase().includes(searchQuery) ||
+          (p.desc && p.desc.toLowerCase().includes(searchQuery));
+        return matchesCat && matchesSearch;
+      });
+
+      document.getElementById("productCountLabel").textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      grid.innerHTML = filtered.map(p => {
+        const isOut = p.stock === "Out of Stock";
+        const stockBadgeColor =
+          p.stock === "In Stock"
+            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+            : p.stock === "Limited Stock"
+            ? "bg-amber-50 text-amber-700 border-amber-200"
+            : "bg-red-50 text-red-700 border-red-200";
+
+        const imgUrl = p.image || "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=600&q=80";
+
+        return `
+          <div class="product-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+            <div class="relative h-48 bg-slate-100 overflow-hidden">
+              <img src="${imgUrl}" alt="${p.name}" class="product-img w-full h-full object-cover transition duration-300" />
+              ${p.badge ? `<span class="absolute top-3 left-3 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-xs">${p.badge}</span>` : ""}
+              <span class="absolute bottom-3 right-3 text-[11px] font-bold px-2 py-0.5 rounded-md border ${stockBadgeColor}">
+                ${p.stock}
+              </span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <p class="text-[11px] font-semibold text-blue-600 uppercase tracking-wide">${p.category}</p>
+                <h3 class="font-bold text-slate-900 text-base mt-0.5 line-clamp-2">${p.name}</h3>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${p.desc || ""}</p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg font-extrabold text-slate-900">Rs. ${Number(p.price).toLocaleString()}</span>
+                  <button onclick="addToCart('${p.id}')" ${isOut ? "disabled" : ""}
+                    class="${isOut ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 text-white"} px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-cart-plus"></i> ${isOut ? "Sold Out" : "Add to Cart"}
+                  </button>
+                </div>
+
+                ${
+                  isOwner
+                    ? `<div class="flex items-center gap-2 pt-2 border-t border-dashed border-amber-300">
+                        <button onclick="openProductModal('${p.id}')" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 py-1.5 rounded-lg text-xs font-bold transition">
+                          <i class="fa-solid fa-pen-to-square"></i> Edit
+                        </button>
+                        <button onclick="deleteProduct('${p.id}')" class="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-1.5 rounded-lg text-xs font-bold transition">
+                          <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                      </div>`
+                    : ""
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Owner Product CRUD
+    function openProductModal(id = null) {
+      if (!isOwner) return;
+      const modal = document.getElementById("productModal");
+      const preview = document.getElementById("imagePreview");
+
+      if (id) {
+        const p = products.find(item => item.id === id);
+        if (!p) return;
+        document.getElementById("productModalTitle").textContent = "Edit Product";
+        document.getElementById("editProductId").value = p.id;
+        document.getElementById("prodName").value = p.name;
+        document.getElementById("prodCategory").value = p.category;
+        document.getElementById("prodPrice").value = p.price;
+        document.getElementById("prodStock").value = p.stock;
+        document.getElementById("prodBadge").value = p.badge || "";
+        document.getElementById("prodImage").value = p.image || "";
+        document.getElementById("prodDesc").value = p.desc || "";
+        if (p.image) {
+          preview.src = p.image;
+          preview.classList.remove("hidden");
+        } else {
+          preview.classList.add("hidden");
+        }
+      } else {
+        document.getElementById("productModalTitle").textContent = "Add New Product";
+        document.getElementById("editProductId").value = "";
+        document.getElementById("prodName").value = "";
+        document.getElementById("prodCategory").value = "Books & Stationery";
+        document.getElementById("prodPrice").value = "";
+        document.getElementById("prodStock").value = "In Stock";
+        document.getElementById("prodBadge").value = "";
+        document.getElementById("prodImage").value = "";
+        document.getElementById("prodDesc").value = "";
+        preview.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeProductModal() {
+      document.getElementById("productModal").classList.add("hidden");
+      document.getElementById("productModal").classList.remove("flex");
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // Compress image to fit cleanly in localStorage
+          const canvas = document.createElement("canvas");
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          document.getElementById("prodImage").value = dataUrl;
+          const preview = document.getElementById("imagePreview");
+          preview.src = dataUrl;
+          preview.classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProduct() {
+      if (!isOwner) return;
+      const id = document.getElementById("editProductId").value;
+      const name = document.getElementById("prodName").value.trim();
+      const category = document.getElementById("prodCategory").value;
+      const price = parseFloat(document.getElementById("prodPrice").value);
+      const stock = document.getElementById("prodStock").value;
+      const badge = document.getElementById("prodBadge").value.trim();
+      const image = document.getElementById("prodImage").value.trim();
+      const desc = document.getElementById("prodDesc").value.trim();
+
+      if (!name || isNaN(price) || price < 0) {
+        alert("Please enter a valid product name and price.");
+        return;
+      }
+
+      if (id) {
+        const idx = products.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          products[idx] = { id, name, category, price, stock, badge, image, desc };
+        }
+        showToast("Product updated!");
+      } else {
+        products.unshift({
+          id: "p_" + Date.now(),
+          name,
+          category,
+          price,
+          stock,
+          badge,
+          image,
+          desc
+        });
+        showToast("New product added!");
+      }
+
+      saveData();
+      closeProductModal();
+      renderProducts();
+    }
+
+    function deleteProduct(id) {
+      if (!isOwner) return;
+      if (!confirm("Are you sure you want to delete this product?")) return;
+      products = products.filter(p => p.id !== id);
+      cart = cart.filter(c => c.id !== id);
+      saveData();
+      localStorage.setItem("dws_cart", JSON.stringify(cart));
+      renderProducts();
+      renderCart();
+      showToast("Product deleted");
+    }
+
+    // Owner Settings & Backup
+    function openSettingsModal() {
+      if (!isOwner) return;
+      document.getElementById("setShopName").value = settings.shopName;
+      document.getElementById("setShopAddress").value = settings.shopAddress;
+      document.getElementById("setWhatsapp").value = settings.whatsappNumber;
+      document.getElementById("setPhone").value = settings.displayPhone;
+      document.getElementById("setOwnerPin").value = settings.ownerPin;
+
+      document.getElementById("settingsModal").classList.remove("hidden");
+      document.getElementById("settingsModal").classList.add("flex");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.add("hidden");
+      document.getElementById("settingsModal").classList.remove("flex");
+    }
+
+    function saveSettings() {
+      if (!isOwner) return;
+      const newPin = document.getElementById("setOwnerPin").value.trim();
+      if (newPin.length < 4) {
+        alert("Owner PIN must be at least 4 characters.");
+        return;
+      }
+      settings = {
+        shopName: document.getElementById("setShopName").value.trim() || DEFAULT_SETTINGS.shopName,
+        shopAddress: document.getElementById("setShopAddress").value.trim() || DEFAULT_SETTINGS.shopAddress,
+        whatsappNumber: document.getElementById("setWhatsapp").value.replace(/[^0-9]/g, "") || DEFAULT_SETTINGS.whatsappNumber,
+        displayPhone: document.getElementById("setPhone").value.trim() || DEFAULT_SETTINGS.displayPhone,
+        ownerPin: newPin
+      };
+      saveData();
+      applySettingsToUI();
+      closeSettingsModal();
+      showToast("Shop settings saved!");
+    }
+
+    function exportBackup() {
+      const data = { settings, products, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `DWS_Shop_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.products && Array.isArray(parsed.products)) {
+            products = parsed.products;
+            if (parsed.settings) settings = { ...settings, ...parsed.settings };
+            saveData();
+            applySettingsToUI();
+            renderProducts();
+            closeSettingsModal();
+            showToast("Backup restored successfully!");
+          } else {
+            alert("Invalid backup file format.");
+          }
+        } catch (err) {
+          alert("Error reading backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Shopping Cart
+    function toggleCart(open) {
+      const drawer = document.getElementById("cartDrawer");
+      if (open) drawer.classList.remove("hidden");
+      else drawer.classList.add("hidden");
+    }
+
+    function addToCart(id) {
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id, qty: 1 });
+      }
+      localStorage.setItem("dws_cart", JSON.stringify(cart));
+      renderCart();
+      showToast("Added to cart!");
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(c => c.id !== id);
+      }
+      localStorage.setItem("dws_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItemsContainer");
+      const badge = document.getElementById("cartBadge");
+      const totalEl = document.getElementById("cartTotal");
+
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      badge.textContent = totalItems;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400">
+            <i class="fa-solid fa-basket-shopping text-4xl mb-2"></i>
+            <p class="text-sm font-semibold">Your cart is empty</p>
+            <p class="text-xs mt-1">Add items from the catalog to order via WhatsApp.</p>
+          </div>
+        `;
+        totalEl.textContent = "Rs. 0";
+        return;
+      }
+
+      let grandTotal = 0;
+      container.innerHTML = cart.map(item => {
+        const p = products.find(prod => prod.id === item.id);
+        if (!p) return "";
+        const lineTotal = p.price * item.qty;
+        grandTotal += lineTotal;
+        return `
+          <div class="flex items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div class="flex-1 min-w-0">
+              <h4 class="font-bold text-sm text-slate-900 truncate">${p.name}</h4>
+              <p class="text-xs text-slate-500">Rs. ${Number(p.price).toLocaleString()} x ${item.qty}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="updateQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100">-</button>
+              <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
+              <button onclick="updateQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalEl.textContent = `Rs. ${grandTotal.toLocaleString()}`;
+    }
+
+    function toggleAddressField() {
+      const method = document.getElementById("deliveryMethod").value;
+      const addrInput = document.getElementById("custAddress");
+      if (method === "Courier Delivery") addrInput.classList.remove("hidden");
+      else addrInput.classList.add("hidden");
+    }
+
+    function checkoutWhatsApp() {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const method = document.getElementById("deliveryMethod").value;
+      const address = document.getElementById("custAddress").value.trim();
+
+      if (!name || !phone) {
+        alert("Please enter your Name and Phone Number.");
+        return;
+      }
+      if (method === "Courier Delivery" && !address) {
+        alert("Please enter your Delivery Address.");
+        return;
+      }
+
+      let total = 0;
+      let lines = cart.map((item, idx) => {
+        const p = products.find(prod => prod.id === item.id);
+        if (!p) return "";
+        const sub = p.price * item.qty;
+        total += sub;
+        return `${idx + 1}. ${p.name} (x${item.qty}) - Rs. ${sub.toLocaleString()}`;
+      }).filter(Boolean);
+
+      const message = [
+        `*NEW ORDER - ${settings.shopName}*`,
+        `-----------------------------`,
+        `*Customer:* ${name}`,
+        `*Phone:* ${phone}`,
+        `*Method:* ${method}`,
+        method === "Courier Delivery" ? `*Address:* ${address}` : null,
+        `-----------------------------`,
+        `*Order Items:*`,
+        ...lines,
+        `-----------------------------`,
+        `*Total Amount: Rs. ${total.toLocaleString()}*`
+      ].filter(Boolean).join("
+");
+
+      const url = `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
