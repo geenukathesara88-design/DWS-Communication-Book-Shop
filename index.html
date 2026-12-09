@@ -21,14 +21,17 @@
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <i class="fa-solid fa-shield-halved text-lg"></i>
-        <span>OWNER EDIT MODE ACTIVE — You can now add, edit, or delete products &amp; settings.</span>
+        <span>OWNER EDIT MODE ACTIVE — Add/Edit items, then Export <code>products.json</code> to GitHub so everyone sees updates.</span>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openProductModal()" class="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-800 transition flex items-center gap-1.5">
           <i class="fa-solid fa-plus"></i> Add Product
         </button>
+        <button onclick="exportCatalogJson()" class="bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-800 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-file-export"></i> Download products.json
+        </button>
         <button onclick="openSettingsModal()" class="bg-white/90 text-slate-900 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-white transition flex items-center gap-1.5">
-          <i class="fa-solid fa-gear"></i> Shop Settings &amp; Backup
+          <i class="fa-solid fa-gear"></i> Settings &amp; Backup
         </button>
         <button onclick="logoutOwner()" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-700 transition">
           Logout
@@ -338,8 +341,15 @@
     <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeSettingsModal()"></div>
     <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="font-extrabold text-lg text-slate-900">Shop Settings &amp; Data Backup</h3>
+        <h3 class="font-extrabold text-lg text-slate-900">Shop Settings &amp; Central JSON Sync</h3>
         <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 space-y-1">
+        <p class="font-bold">How All-Visitors Sync Works (<code>products.json</code>):</p>
+        <p>1. Add/edit products or shop settings here.</p>
+        <p>2. Click <strong>Download products.json</strong> and upload/replace <code>products.json</code> in your GitHub repository.</p>
+        <p>3. Every customer visiting your live GitHub site will automatically load the updated catalog!</p>
       </div>
 
       <div class="space-y-3">
@@ -372,14 +382,16 @@
 
       <!-- Backup & Restore -->
       <div class="border-t border-slate-200 pt-4 space-y-2.5">
-        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Backup &amp; Restore Catalog</h4>
-        <p class="text-xs text-slate-500">Download a backup file of all your products and settings, or restore from a previous backup.</p>
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Central JSON Sync &amp; Backup</h4>
         <div class="flex flex-wrap gap-2">
+          <button onclick="exportCatalogJson()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-file-export"></i> Download products.json (For GitHub)
+          </button>
           <button onclick="exportBackup()" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-download"></i> Download Backup (.json)
+            <i class="fa-solid fa-download"></i> Dated Backup
           </button>
           <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-upload"></i> Restore Backup
+            <i class="fa-solid fa-upload"></i> Restore JSON
             <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
           </label>
         </div>
@@ -394,7 +406,6 @@
   </div>
 
   <script>
-    // Default Initial Data tailored for DWS Communication & Book Shop
     const DEFAULT_SETTINGS = {
       shopName: "DWS Communication & Book Shop",
       shopAddress: "No. 16, Haputale Road, Wellawaya",
@@ -495,7 +506,6 @@
       "Print & Design Services"
     ];
 
-    // State
     let settings = JSON.parse(localStorage.getItem("dws_settings")) || { ...DEFAULT_SETTINGS };
     let products = JSON.parse(localStorage.getItem("dws_products")) || [...DEFAULT_PRODUCTS];
     let cart = JSON.parse(localStorage.getItem("dws_cart")) || [];
@@ -503,15 +513,40 @@
     let selectedCategory = "All Items";
     let searchQuery = "";
 
-    // Initialize
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("currentYear").textContent = new Date().getFullYear();
+      await loadCentralProductsJson();
       applySettingsToUI();
       updateOwnerUI();
       renderCategories();
       renderProducts();
       renderCart();
     });
+
+    // Loads shared products.json from GitHub Pages if available
+    async function loadCentralProductsJson() {
+      try {
+        const res = await fetch(`./products.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && Array.isArray(data.products)) {
+          products = data.products;
+          if (data.settings) {
+            settings = {
+              ...settings,
+              shopName: data.settings.shopName || settings.shopName,
+              shopAddress: data.settings.shopAddress || settings.shopAddress,
+              whatsappNumber: data.settings.whatsappNumber || settings.whatsappNumber,
+              displayPhone: data.settings.displayPhone || settings.displayPhone
+            };
+          }
+          localStorage.setItem("dws_products", JSON.stringify(products));
+          localStorage.setItem("dws_settings", JSON.stringify(settings));
+        }
+      } catch (err) {
+        // Fallback smoothly to localStorage or defaults when opened locally via file://
+      }
+    }
 
     function saveData() {
       localStorage.setItem("dws_settings", JSON.stringify(settings));
@@ -528,7 +563,6 @@
       document.getElementById("heroWhatsappLink").href = `https://wa.me/${settings.whatsappNumber}`;
     }
 
-    // Owner Auth
     function openLoginModal() {
       document.getElementById("ownerPinInput").value = "";
       document.getElementById("loginError").classList.add("hidden");
@@ -576,18 +610,17 @@
         inlineAddBtn.classList.remove("hidden");
         inlineAddBtn.classList.add("flex");
         header.classList.remove("top-0");
-        header.classList.add("top-[44px]");
+        header.classList.add("md:top-[52px]");
       } else {
         banner.classList.add("hidden");
         loginBtn.classList.remove("hidden");
         inlineAddBtn.classList.add("hidden");
         inlineAddBtn.classList.remove("flex");
         header.classList.add("top-0");
-        header.classList.remove("top-[44px]");
+        header.classList.remove("md:top-[52px]");
       }
     }
 
-    // Filtering & Rendering
     function renderCategories() {
       const container = document.getElementById("categoryTabs");
       container.innerHTML = CATEGORIES.map(cat => {
@@ -696,7 +729,6 @@
       }).join("");
     }
 
-    // Owner Product CRUD
     function openProductModal(id = null) {
       if (!isOwner) return;
       const modal = document.getElementById("productModal");
@@ -749,15 +781,14 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          // Compress image to fit cleanly in localStorage
           const canvas = document.createElement("canvas");
-          const maxW = 600;
+          const maxW = 550;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
           document.getElementById("prodImage").value = dataUrl;
           const preview = document.getElementById("imagePreview");
           preview.src = dataUrl;
@@ -789,7 +820,7 @@
         if (idx !== -1) {
           products[idx] = { id, name, category, price, stock, badge, image, desc };
         }
-        showToast("Product updated!");
+        showToast("Product updated! Export products.json to publish.");
       } else {
         products.unshift({
           id: "p_" + Date.now(),
@@ -801,7 +832,7 @@
           image,
           desc
         });
-        showToast("New product added!");
+        showToast("Product added! Export products.json to publish.");
       }
 
       saveData();
@@ -821,7 +852,6 @@
       showToast("Product deleted");
     }
 
-    // Owner Settings & Backup
     function openSettingsModal() {
       if (!isOwner) return;
       document.getElementById("setShopName").value = settings.shopName;
@@ -859,6 +889,29 @@
       showToast("Shop settings saved!");
     }
 
+    // Exports central catalog file named exactly products.json (excludes private ownerPin)
+    function exportCatalogJson() {
+      const publicSettings = {
+        shopName: settings.shopName,
+        shopAddress: settings.shopAddress,
+        whatsappNumber: settings.whatsappNumber,
+        displayPhone: settings.displayPhone
+      };
+      const payload = {
+        settings: publicSettings,
+        products,
+        updatedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "products.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded products.json — upload to GitHub!");
+    }
+
     function exportBackup() {
       const data = { settings, products, exportedAt: new Date().toISOString() };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -884,18 +937,17 @@
             applySettingsToUI();
             renderProducts();
             closeSettingsModal();
-            showToast("Backup restored successfully!");
+            showToast("JSON data loaded successfully!");
           } else {
-            alert("Invalid backup file format.");
+            alert("Invalid JSON file format.");
           }
         } catch (err) {
-          alert("Error reading backup file.");
+          alert("Error reading JSON file.");
         }
       };
       reader.readAsText(file);
     }
 
-    // Shopping Cart
     function toggleCart(open) {
       const drawer = document.getElementById("cartDrawer");
       if (open) drawer.classList.remove("hidden");
